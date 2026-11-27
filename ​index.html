@@ -1,0 +1,91 @@
+import { useEffect, useState } from "react";
+import { LangProvider, useLang } from "@/lib/lang";
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
+import { Services } from "@/components/Services";
+import { About } from "@/components/About";
+import { Approach } from "@/components/Approach";
+import { Reviews } from "@/components/Reviews";
+import { Booking } from "@/components/Booking";
+import { Contact } from "@/components/Contact";
+import { Faq } from "@/components/Faq";
+import { Footer } from "@/components/Footer";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+
+function ScrollProgress() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const height =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(height > 0 ? Math.min(100, (window.scrollY / height) * 100) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-transparent"
+    >
+      <div
+        className="h-full bg-gradient-to-r from-aqua-400 via-aqua-500 to-aqua-300 transition-[width] duration-150 ease-out"
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  );
+}
+
+function Site() {
+  const { t, lang } = useLang();
+  const [service, setService] = useState("");
+
+  const selectService = (serviceId: string) => {
+    setService(serviceId);
+    requestAnimationFrame(() => {
+      document
+        .getElementById("rendez-vous")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  return (
+    <div className="relative min-h-screen bg-paper">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-aqua-400 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-ink-950"
+      >
+        {lang === "fr" ? "Aller au contenu" : "انتقل إلى المحتوى"}
+      </a>
+      <ScrollProgress />
+      <Header />
+      <main id="main">
+        <Hero t={t} lang={lang} />
+        <Services onSelectService={selectService} />
+        <About />
+        <Approach />
+        <Reviews />
+        <Booking service={service} onServiceChange={setService} />
+        <Contact />
+        <Faq />
+      </main>
+      <Footer />
+      <FloatingWhatsApp />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LangProvider>
+      <Site />
+    </LangProvider>
+  );
+}
